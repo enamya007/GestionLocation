@@ -1,0 +1,185 @@
+/* ============================================
+   ENAMYA002.CSS - Styles Tableaux
+   📌 Rôle : Styles pour les tableaux interactifs
+   ============================================ */
+
+/* Tableau principal */
+table.dataTable {
+    width: 100% !important;
+    margin-top: 20px !important;
+    background: white;
+    border-collapse: collapse;
+}
+
+/* En-tête du tableau */
+table.dataTable thead {
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    color: white;
+}
+
+table.dataTable thead th {
+    padding: 15px 20px !important;
+    font-weight: bold;
+    text-align: left;
+    border-bottom: 3px solid #00d9ff;
+    font-size: 0.95rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+/* Corps du tableau */
+table.dataTable tbody tr {
+    transition: background 0.3s;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+table.dataTable tbody tr:hover {
+    background: linear-gradient(135deg, #f0f8ff 0%, #e6f2ff 100%);
+}
+
+table.dataTable tbody td {
+    padding: 15px 20px !important;
+    vertical-align: middle;
+}
+
+/* Boutons dans les tableaux */
+.btn-table {
+    padding: 6px 12px;
+    border-radius: 5px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: bold;
+    display: inline-block;
+    margin: 2px;
+    transition: all 0.3s;
+}
+
+.btn-table.btn-primary {
+    background: #667eea;
+    color: white;
+}
+
+.btn-table.btn-primary:hover {
+    background: #5568d3;
+    transform: translateY(-2px);
+}
+
+.btn-table.btn-success {
+    background: #27ae60;
+    color: white;
+}
+
+.btn-table.btn-success:hover {
+    background: #229954;
+    transform: translateY(-2px);
+}
+
+/* Barre de recherche DataTables */
+.dataTables_wrapper .dataTables_filter {
+    float: right;
+    text-align: right;
+    margin-bottom: 15px;
+}
+
+.dataTables_wrapper .dataTables_filter label {
+    font-weight: 600;
+    color: #1e3c72;
+}
+
+.dataTables_wrapper .dataTables_filter input {
+    border: 2px solid #667eea !important;
+    border-radius: 8px;
+    padding: 8px 15px;
+    margin-left: 10px;
+    transition: all 0.3s;
+}
+
+.dataTables_wrapper .dataTables_filter input:focus {
+    outline: none;
+    border-color: #00d9ff !important;
+    box-shadow: 0 0 0 3px rgba(0, 217, 255, 0.1);
+}
+
+/* Boutons d'export */
+.dt-buttons {
+    margin-bottom: 15px;
+}
+
+.dt-button {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    border: none !important;
+    padding: 10px 20px !important;
+    border-radius: 8px !important;
+    margin-right: 5px !important;
+    font-weight: bold !important;
+    cursor: pointer !important;
+    transition: all 0.3s !important;
+    box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3) !important;
+}
+
+.dt-button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 6px 15px rgba(102, 126, 234, 0.4) !important;
+}
+
+/* Pagination */
+.dataTables_wrapper .dataTables_paginate {
+    margin-top: 20px;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button {
+    padding: 8px 15px !important;
+    margin: 0 3px !important;
+    border-radius: 5px !important;
+    border: 2px solid #667eea !important;
+    background: white !important;
+    color: #667eea !important;
+    font-weight: 600 !important;
+    transition: all 0.3s !important;
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+    background: #667eea !important;
+    color: white !important;
+    transform: translateY(-2px);
+}
+
+.dataTables_wrapper .dataTables_paginate .paginate_button.current {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+    color: white !important;
+    border-color: #667eea !important;
+}
+
+/* Info du tableau */
+.dataTables_wrapper .dataTables_info {
+    padding-top: 15px;
+    color: #555;
+    font-weight: 500;
+}
+
+/* Sélecteur de nombre d'entrées */
+.dataTables_wrapper .dataTables_length label {
+    font-weight: 600;
+    color: #1e3c72;
+}
+
+.dataTables_wrapper .dataTables_length select {
+    border: 2px solid #667eea;
+    border-radius: 5px;
+    padding: 5px 10px;
+    margin: 0 10px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    table.dataTable thead th {
+        font-size: 0.85rem;
+        padding: 10px !important;
+    }
+    
+    table.dataTable tbody td {
+        padding: 10px !important;
+        font-size: 0.9rem;
+    }
+}

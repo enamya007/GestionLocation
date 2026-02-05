@@ -1,0 +1,56 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}GestionLocation{% endblock %}</title>
+    
+    <link rel="stylesheet" href="{% static 'appartements/css/enamya001.css' %}">
+    
+    <!-- CSS spécifiques (peuvent être surchargés par les pages enfants) -->
+    {% block extra_css %}{% endblock %}
+    
+    <!-- Font Awesome (icônes) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Navigation -->
+        <nav class="navbar">
+            <div>
+                <a href="{% url 'liste_appartements' %}">
+                    <i class="fas fa-home"></i> Accueil
+                </a>
+                <a href="{% url 'liste_locations' %}">
+                    <i class="fas fa-list"></i> Locations
+                </a>
+            </div>
+            <div>
+                <a href="/admin/">
+                    <i class="fas fa-user-shield"></i> Admin
+                </a>
+            </div>
+        </nav>
+        
+        <!-- Messages Django (success, error, etc.) -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <!-- Contenu principal (rempli par les pages enfants) -->
+        {% block content %}
+        {% endblock %}
+    </div>
+    
+    <!-- JavaScript Globaux -->
+    <script src="{% static 'appartements/js/enamya001.js' %}"></script>
+    
+    <!-- JS spécifiques -->
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,97 @@
+{% extends 'appartements/base.html' %}
+{% load static %}
+
+{% block title %}Historique des Locations{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'appartements/css/enamya002.css' %}">
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+{% endblock %}
+
+{% block content %}
+<h1><i class="fas fa-clipboard-list"></i> Historique des Locations</h1>
+
+<!-- Statistiques -->
+<div class="stats-container">
+    <div class="stat-card">
+        <div class="icon"><i class="fas fa-home"></i></div>
+        <div class="number">{{ total_locations }}</div>
+        <div class="label">Locations totales</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="icon"><i class="fas fa-check-circle"></i></div>
+        <div class="number">{{ locations_payees }}</div>
+        <div class="label">Payées</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="icon"><i class="fas fa-clock"></i></div>
+        <div class="number">{{ locations_reservees }}</div>
+        <div class="label">Réservées</div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="icon"><i class="fas fa-euro-sign"></i></div>
+        <div class="number">{{ revenu_total|floatformat:2 }} €</div>
+        <div class="label">Revenu total</div>
+    </div>
+</div>
+
+<!-- Tableau -->
+<table id="tableLocations" class="display" style="width:100%">
+    <thead>
+        <tr>
+            <th><i class="fas fa-user"></i> Locataire</th>
+            <th><i class="fas fa-home"></i> Appartement</th>
+            <th><i class="fas fa-calendar-alt"></i> Début</th>
+            <th><i class="fas fa-calendar-alt"></i> Fin</th>
+            <th><i class="fas fa-euro-sign"></i> Montant</th>
+            <th><i class="fas fa-info-circle"></i> Statut</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for loc in locations %}
+        <tr>
+            <td>
+                <strong>{{ loc.nom_locataire }}</strong><br>
+                <small>
+                    <i class="fas fa-envelope"></i> {{ loc.email_locataire|default:"N/C" }}<br>
+                    <i class="fas fa-phone"></i> {{ loc.telephone|default:"N/C" }}
+                </small>
+            </td>
+            <td>{{ loc.appartement.titre }}</td>
+            <td>{{ loc.date_debut|date:"d/m/Y" }}</td>
+            <td>{{ loc.date_fin|date:"d/m/Y" }}</td>
+            <td><strong>{{ loc.montant_total }} €</strong></td>
+            <td>
+                {% if loc.statut == 'paye' %}
+                    <span class="badge badge-success"><i class="fas fa-check"></i> Payé</span>
+                {% elif loc.statut == 'reserve' %}
+                    <span class="badge badge-warning"><i class="fas fa-clock"></i> Réservé</span>
+                {% elif loc.statut == 'annule' %}
+                    <span class="badge badge-danger"><i class="fas fa-times"></i> Annulé</span>
+                {% else %}
+                    <span class="badge" style="background: #95a5a6; color: white;">
+                        <i class="fas fa-flag-checkered"></i> Terminé
+                    </span>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+    <script src="{% static 'appartements/js/enamya002.js' %}"></script>
+{% endblock %}

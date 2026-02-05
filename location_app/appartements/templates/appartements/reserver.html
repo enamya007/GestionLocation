@@ -1,0 +1,68 @@
+{% extends 'appartements/base.html' %}
+{% load static %}
+
+{% block title %}Réserver {{ appartement.titre }}{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'appartements/css/enamya003.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <!-- Infos appartement -->
+    <div class="card">
+        <h2><i class="fas fa-home"></i> {{ appartement.titre }}</h2>
+        <p><strong><i class="fas fa-euro-sign"></i> Loyer :</strong> {{ appartement.loyer_mensuel }} € / mois</p>
+        <p><strong><i class="fas fa-map-marker-alt"></i> Adresse :</strong> {{ appartement.adresse }}</p>
+    </div>
+    
+    <!-- Formulaire de réservation -->
+    <div class="reservation-form">
+        <h2><i class="fas fa-calendar-check"></i> Formulaire de Réservation</h2>
+        
+        <form method="post" data-loyer-mensuel="{{ appartement.loyer_mensuel }}">
+            {% csrf_token %}
+            
+            <!-- 📌 Pourquoi {% csrf_token %} ?
+                 Protection contre les attaques CSRF (Cross-Site Request Forgery)
+                 Django exige ce token pour les formulaires POST
+            -->
+            
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}
+                            <span class="required">*</span>
+                        {% endif %}
+                    </label>
+                    {{ field }}
+                    
+                    {% if field.help_text %}
+                        <small class="help-text">{{ field.help_text }}</small>
+                    {% endif %}
+                    
+                    {% if field.errors %}
+                        <div class="errorlist">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-check"></i> Confirmer la réservation
+                </button>
+                <a href="{% url 'detail_appartement' appartement.id %}" class="btn btn-danger">
+                    <i class="fas fa-times"></i> Annuler
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'appartements/js/enamya003.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends 'appartements/base.html' %}
+{% load static %}
+
+{% block title %}Liste des Appartements{% endblock %}
+
+{% block extra_css %}
+    <!-- CSS spécifique aux tableaux -->
+    <link rel="stylesheet" href="{% static 'appartements/css/enamya002.css' %}">
+    
+    <!-- DataTables CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css">
+{% endblock %}
+
+{% block content %}
+<h1>🏢 Appartements Disponibles</h1>
+
+<!-- Filtre par statut -->
+<div style="margin-bottom: 20px;">
+    <label for="filterStatut" style="font-weight: bold; margin-right: 10px;">
+        <i class="fas fa-filter"></i> Filtrer par statut :
+    </label>
+    <div id="filterStatut"></div>
+</div>
+
+{% if appartements %}
+    <table id="tableAppartements" class="display" style="width:100%">
+        <thead>
+            <tr>
+                <th><i class="fas fa-home"></i> Titre</th>
+                <th><i class="fas fa-map-marker-alt"></i> Adresse</th>
+                <th><i class="fas fa-euro-sign"></i> Loyer (€)</th>
+                <th><i class="fas fa-calendar"></i> Ajouté le</th>
+                <th><i class="fas fa-check-circle"></i> Statut</th>
+                <th><i class="fas fa-cog"></i> Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in appartements %}
+            <tr>
+                <td><strong>{{ app.titre }}</strong></td>
+                <td>{{ app.adresse }}</td>
+                <td>{{ app.loyer_mensuel }}</td>
+                <td>{{ app.date_ajout|date:"d/m/Y" }}</td>
+                <td>
+                    {% if app.disponible %}
+                        <span class="badge badge-success">
+                            <i class="fas fa-check"></i> Disponible
+                        </span>
+                    {% else %}
+                        <span class="badge badge-danger">
+                            <i class="fas fa-times"></i> Loué
+                        </span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'detail_appartement' app.id %}" class="btn-table btn-primary">
+                        <i class="fas fa-eye"></i> Voir
+                    </a>
+                    {% if app.disponible %}
+                        <a href="{% url 'reserver_appartement' app.id %}" class="btn-table btn-success">
+                            <i class="fas fa-calendar-plus"></i> Réserver
+                        </a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% else %}
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i> Aucun appartement disponible pour le moment.
+    </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+    <!-- jQuery (requis pour DataTables) -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+    
+    <!-- Notre script DataTables -->
+    <script src="{% static 'appartements/js/enamya002.js' %}"></script>
+{% endblock %}
