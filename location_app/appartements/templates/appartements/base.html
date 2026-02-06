@@ -18,20 +18,40 @@
     <div class="container">
         <!-- Navigation -->
         <nav class="navbar">
-            <div>
-                <a href="{% url 'liste_appartements' %}">
-                    <i class="fas fa-home"></i> Accueil
-                </a>
-                <a href="{% url 'liste_locations' %}">
-                    <i class="fas fa-list"></i> Locations
-                </a>
-            </div>
-            <div>
-                <a href="/admin/">
-                    <i class="fas fa-user-shield"></i> Admin
-                </a>
-            </div>
-        </nav>
+    <div>
+        <a href="{% url 'liste_appartements' %}">
+            <i class="fas fa-home"></i> Accueil
+        </a>
+        <a href="{% url 'liste_locations' %}">
+            <i class="fas fa-list"></i> Locations
+        </a>
+    </div>
+    <div>
+        {% if user.is_authenticated %}
+            <!-- Utilisateur connecté -->
+            <a href="{% url 'profil' %}">
+                <i class="fas fa-user"></i> {{ user.first_name|default:user.username }}
+            </a>
+            <a href="{% url 'logout' %}">
+                <i class="fas fa-sign-out-alt"></i> Déconnexion
+            </a>
+        {% else %}
+            <!-- Utilisateur non connecté -->
+            <a href="{% url 'login' %}">
+                <i class="fas fa-sign-in-alt"></i> Connexion
+            </a>
+            <a href="{% url 'register' %}">
+                <i class="fas fa-user-plus"></i> Inscription
+            </a>
+        {% endif %}
+        
+        {% if user.is_staff %}
+            <a href="/admin/">
+                <i class="fas fa-user-shield"></i> Admin
+            </a>
+        {% endif %}
+    </div>
+</nav>
         
         <!-- Messages Django (success, error, etc.) -->
         {% if messages %}

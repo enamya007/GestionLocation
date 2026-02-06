@@ -1,5 +1,6 @@
 from django.db import models
 from django.core.validators import MinValueValidator
+from django.core.exceptions import ValidationError
 
 class Appartement(models.Model):
     """
@@ -83,13 +84,6 @@ class Appartement(models.Model):
 
 
 class Location(models.Model):
-    """
-    Modèle représentant une réservation/location
-    
-    📌 Pourquoi ForeignKey ?
-    - Lie une location à UN appartement
-    - En SQL : clé étrangère (foreign key)
-    """
     
     STATUT_CHOICES = [
         ('reserve', 'Réservé'),
@@ -167,3 +161,22 @@ class Location(models.Model):
         """Calcule le montant total de la location"""
         duree_mois = self.duree_jours() / 30
         return round(duree_mois * float(self.appartement.loyer_mensuel), 2)
+    
+    def clean(self):
+        """Validation personnalisée"""
+        super().clean()
+        
+        # Vérifier que date_fin > date_debut
+        if self.date_debut and self.date_fin:
+            if self.date_debut >= self.date_fin:
+                raise ValidationError({
+                    'date_fin': 'La date de fin doit être après la date de début.'
+                })
+        
+        # Vérifier que l'appartement est disponible
+        if self.appartement and not self.appartement.disponible:
+            raise ValidationError({
+                'appartement': 'Cet appartement n\'est pas disponible.'
+            })
+    
+    

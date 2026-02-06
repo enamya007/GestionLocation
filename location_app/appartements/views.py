@@ -1,5 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required  
+from django.contrib.auth import login, authenticate 
 from django.db.models import Sum, Count, Q
 from .models import Appartement, Location
 from .forms import LocationForm
@@ -143,3 +145,152 @@ def liste_locations(request):
     }
     
     return render(request, 'appartements/locations.html', context)
+
+def register(request):
+    """
+    Vue d'inscription
+    
+    📌 Pourquoi cette vue ?
+    - Créer un nouveau compte utilisateur
+    - Connecter automatiquement après inscription
+    """
+    if request.method == 'POST':
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            user = form.save()
+            
+            # Connecter automatiquement l'utilisateur
+            login(request, user)
+            
+            messages.success(
+                request,
+                f"✅ Bienvenue {user.first_name} ! Votre compte a été créé avec succès."
+            )
+            return redirect('liste_appartements')
+    else:
+        form = RegisterForm()
+    
+    return render(request, 'registration/register.html', {'form': form})
+
+
+# 📌 MODIFIER LA VUE : reserver_appartement
+@login_required  # ⬅️ Décorateur : connexion obligatoire
+def reserver_appartement(request, id):
+    """
+    Vue de réservation (MODIFIÉE)
+    
+    📌 @login_required ?
+    - Si l'utilisateur n'est PAS connecté → redirige vers /login/
+    - Si connecté → exécute la vue normalement
+    """
+    appartement = get_object_or_404(Appartement, pk=id)
+    
+    if not appartement.disponible:
+        messages.error(request, "❌ Cet appartement n'est plus disponible.")
+        return redirect('liste_appartements')
+    
+    if request.method == 'POST':
+        form = LocationForm(request.POST)
+        
+        if form.is_valid():
+            location = form.save(commit=False)
+            location.appartement = appartement
+            
+            # 📌 NOUVEAU : Pré-remplir avec les infos de l'utilisateur
+            if not location.nom_locataire:
+                location.nom_locataire = f"{request.user.first_name} {request.user.last_name}"
+            if not location.email_locataire:
+                location.email_locataire = request.user.email
+            
+            location.save()
+            
+            appartement.disponible = False
+            appartement.save()
+            
+            messages.success(
+                request,
+                f"✅ Réservation confirmée pour {appartement.titre} !"
+            )
+            
+            return redirect('liste_appartements')
+    else:
+        # Pré-remplir le formulaire avec les données de l'utilisateur
+        initial_data = {
+            'nom_locataire': f"{request.user.first_name} {request.user.last_name}",
+            'email_locataire': request.user.email,
+        }
+        form = LocationForm(initial=initial_data)
+    
+    context = {
+        'form': form,
+        'appartement': appartement
+    }
+    
+    return render(request, 'appartements/reserver.html', context)
+
+
+# 📌 NOUVELLE VUE : Profil utilisateur (bonus)
+@login_required
+def profil_utilisateur(request):
+    """
+    Vue du profil utilisateur
+    
+    📌 Pourquoi cette vue ?
+    - Afficher les réservations de l'utilisateur
+    - Voir l'historique de ses locations
+    """
+    # Récupérer toutes les locations de l'utilisateur
+    mes_locations = Location.objects.filter(
+        email_locataire=request.user.email
+    ).select_related('appartement')
+    
+    context = {
+        'mes_locations': mes_locations
+    }
+    
+    return render(request, 'appartements/profil.html', context)
+def liste_appartements(request):
+    """
+    Vue : Liste des appartements avec filtres
+    
+    📌 NOUVEAU : Filtres par disponibilité, prix, nombre de pièces
+    """
+    # Récupérer tous les appartements
+    appartements = Appartement.objects.all()
+    
+    # 📌 FILTRE 1 : Disponibilité
+    disponible = request.GET.get('disponible')
+    if disponible == 'oui':
+        appartements = appartements.filter(disponible=True)
+    elif disponible == 'non':
+        appartements = appartements.filter(disponible=False)
+    
+    # 📌 FILTRE 2 : Prix maximum
+    prix_max = request.GET.get('prix_max')
+    if prix_max:
+        try:
+            appartements = appartements.filter(loyer_mensuel__lte=float(prix_max))
+        except ValueError:
+            pass
+    
+    # 📌 FILTRE 3 : Nombre de pièces minimum
+    pieces_min = request.GET.get('pieces_min')
+    if pieces_min:
+        try:
+            appartements = appartements.filter(nombre_pieces__gte=int(pieces_min))
+        except ValueError:
+            pass
+    
+    # 📌 TRI
+    tri = request.GET.get('tri', '-date_ajout')
+    appartements = appartements.order_by(tri)
+    
+    context = {
+        'appartements': appartements,
+        'disponible': disponible,
+        'prix_max': prix_max,
+        'pieces_min': pieces_min,
+        'tri': tri,
+    }
+    
+    return render(request, 'appartements/liste.html', context)

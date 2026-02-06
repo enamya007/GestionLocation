@@ -1,0 +1,58 @@
+{% extends 'appartements/base.html' %}
+{% load static %}
+
+{% block title %}Inscription{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'appartements/css/enamya003.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="detail-container">
+    <div class="reservation-form">
+        <h2><i class="fas fa-user-plus"></i> Créer un compte</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            {% if form.errors %}
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    Veuillez corriger les erreurs ci-dessous.
+                </div>
+            {% endif %}
+            
+            {% for field in form %}
+                <div class="form-group">
+                    <label for="{{ field.id_for_label }}">
+                        {{ field.label }}
+                        {% if field.field.required %}
+                            <span class="required">*</span>
+                        {% endif %}
+                    </label>
+                    {{ field }}
+                    
+                    {% if field.errors %}
+                        <div class="errorlist">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                    
+                    {% if field.help_text %}
+                        <small class="help-text">{{ field.help_text }}</small>
+                    {% endif %}
+                </div>
+            {% endfor %}
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-check"></i> S'inscrire
+                </button>
+                <a href="{% url 'login' %}" class="btn btn-primary">
+                    <i class="fas fa-sign-in-alt"></i> J'ai déjà un compte
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

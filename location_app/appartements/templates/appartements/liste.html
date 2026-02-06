@@ -13,8 +13,74 @@
 {% endblock %}
 
 {% block content %}
+
+<style>
+.form-control {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 0.95rem;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: #66ea7a;
+}
+</style>
 <h1>🏢 Appartements Disponibles</h1>
 
+<!-- Formulaire de filtres -->
+<div class="card" style="margin-bottom: 30px;">
+    <h2><i class="fas fa-filter"></i> Filtres</h2>
+    
+    <form method="get" style="max-width: 100%;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+            <!-- Filtre disponibilité -->
+            <div>
+                <label><i class="fas fa-check-circle"></i> Disponibilité</label>
+                <select name="disponible" class="form-control">
+                    <option value="">Tous</option>
+                    <option value="oui" {% if disponible == 'oui' %}selected{% endif %}>Disponibles uniquement</option>
+                    <option value="non" {% if disponible == 'non' %}selected{% endif %}>Non disponibles</option>
+                </select>
+            </div>
+            
+            <!-- Filtre prix -->
+            <div>
+                <label><i class="fas fa-euro-sign"></i> Prix maximum</label>
+                <input type="number" name="prix_max" value="{{ prix_max }}" placeholder="Ex: 1000" class="form-control">
+            </div>
+            
+            <!-- Filtre pièces -->
+            <div>
+                <label><i class="fas fa-door-open"></i> Pièces minimum</label>
+                <input type="number" name="pieces_min" value="{{ pieces_min }}" placeholder="Ex: 2" class="form-control">
+            </div>
+            
+            <!-- Tri -->
+            <div>
+                <label><i class="fas fa-sort"></i> Trier par</label>
+                <select name="tri" class="form-control">
+                    <option value="-date_ajout" {% if tri == '-date_ajout' %}selected{% endif %}>Plus récent</option>
+                    <option value="date_ajout" {% if tri == 'date_ajout' %}selected{% endif %}>Plus ancien</option>
+                    <option value="loyer_mensuel" {% if tri == 'loyer_mensuel' %}selected{% endif %}>Prix croissant</option>
+                    <option value="-loyer_mensuel" {% if tri == '-loyer_mensuel' %}selected{% endif %}>Prix décroissant</option>
+                    <option value="nombre_pieces" {% if tri == 'nombre_pieces' %}selected{% endif %}>Pièces croissant</option>
+                </select>
+            </div>
+        </div>
+        
+        <div style="margin-top: 15px; text-align: center;">
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-search"></i> Appliquer les filtres
+            </button>
+            <a href="{% url 'liste_appartements' %}" class="btn btn-danger">
+                <i class="fas fa-times"></i> Réinitialiser
+            </a>
+        </div>
+    </form>
+</div>
 <!-- Filtre par statut -->
 <div style="margin-bottom: 20px;">
     <label for="filterStatut" style="font-weight: bold; margin-right: 10px;">
